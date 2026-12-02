@@ -1,29 +1,38 @@
 <?php
 
+use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookCatalogController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama publik.
+// =========================================
+// HALAMAN PUBLIK
+// =========================================
+
+// Halaman utama.
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Katalog dan pencarian buku.
+// Katalog buku.
 Route::get('/books', [BookCatalogController::class, 'index'])
     ->name('books.index');
 
-// Route pencarian AJAX.
-// Harus diletakkan sebelum route /books/{book}.
+// Pencarian dan filter buku menggunakan AJAX.
+// Harus diletakkan sebelum route detail buku.
 Route::get('/books/search', [BookCatalogController::class, 'search'])
     ->name('books.search');
 
-// Detail buku.
+// Detail buku untuk pengunjung umum.
 Route::get('/books/{book}', [BookCatalogController::class, 'show'])
     ->name('books.show');
 
 
-// Route untuk pengunjung yang belum login.
+// =========================================
+// AUTENTIKASI ADMIN
+// =========================================
+
+// Hanya pengunjung yang belum login yang dapat membuka login.
 Route::middleware('guest')->group(function () {
 
     Route::get('/admin/login', [AuthController::class, 'showLoginForm'])
@@ -33,12 +42,36 @@ Route::middleware('guest')->group(function () {
         ->name('admin.login.submit');
 });
 
-// Route khusus Admin yang sudah login.
+
+// =========================================
+// HALAMAN ADMIN
+// =========================================
+
+// Semua route di dalam kelompok ini membutuhkan login.
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
+    // Dashboard Admin.
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('dashboard');
+
+
+    // -------------------------------------
+    // PENGELOLAAN BUKU
+    // -------------------------------------
+
+    // Daftar seluruh buku.
+    Route::get('/books', [BookController::class, 'index'])
+        ->name('books.index');
+
+    // Detail buku khusus Admin.
+    Route::get('/books/{book}', [BookController::class, 'show'])
+        ->name('books.show');
+
+
+    // -------------------------------------
+    // LOGOUT
+    // -------------------------------------
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

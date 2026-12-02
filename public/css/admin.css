@@ -1,0 +1,650 @@
+
+
+/* =========================================
+   DASAR
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #26382f;
+    background: #f5f6f2;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =========================================
+   STRUKTUR UTAMA
+========================================= */
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.admin-sidebar {
+    display: flex;
+    flex-direction: column;
+
+    position: sticky;
+    top: 0;
+    align-self: start;
+
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+
+    padding: 28px 20px;
+    color: #ffffff;
+    background: #193c31;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+}
+
+.admin-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    color: #193c31;
+    background: #f2e9d8;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.admin-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-brand-text strong {
+    font-size: 18px;
+}
+
+.admin-brand-text small {
+    color: #c2d0c8;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+}
+
+.admin-nav {
+    margin-top: 48px;
+}
+
+.admin-nav-label {
+    margin-bottom: 14px;
+    color: #a9beb3;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    color: #e5eee8;
+    font-size: 14px;
+    transition: background 0.2s ease;
+}
+
+.admin-nav-link:hover {
+    background: #285344;
+}
+
+.admin-nav-link.is-active {
+    color: #ffffff;
+    background: #315c4b;
+}
+
+.admin-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: #ffffff;
+    background: #426b59;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.admin-sidebar-bottom {
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.admin-site-link,
+.admin-logout-button {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #527365;
+    border-radius: 7px;
+    color: #ffffff;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-site-link:hover,
+.admin-logout-button:hover {
+    background: #285344;
+}
+
+
+/* =========================================
+   AREA KONTEN
+========================================= */
+
+.admin-main {
+    min-width: 0;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 26px 36px;
+    border-bottom: 1px solid #e3e8e2;
+    background: #ffffff;
+}
+
+.admin-topbar-eyebrow {
+    margin: 0 0 7px;
+    color: #7d8c82;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+}
+
+.admin-topbar h1 {
+    margin: 0;
+    color: #26382f;
+    font-size: 23px;
+}
+
+.admin-user-name {
+    color: #526258;
+    font-size: 13px;
+}
+
+.admin-content {
+    padding: 32px 36px;
+}
+
+
+/* =========================================
+   PESAN NOTIFIKASI
+========================================= */
+
+.admin-alert {
+    margin-bottom: 24px;
+    padding: 13px 16px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.admin-alert-success {
+    color: #24613e;
+    background: #e1f2e6;
+    border: 1px solid #c4e5ce;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .admin-nav {
+        margin-top: 22px;
+    }
+
+    .admin-sidebar-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .admin-site-link,
+    .admin-sidebar-bottom form {
+        flex: 1;
+    }
+
+    .admin-topbar {
+        padding: 22px 20px;
+    }
+
+    .admin-content {
+        padding: 24px 20px;
+    }
+}
+
+/* =========================================
+   DASHBOARD
+========================================= */
+
+.admin-welcome-card {
+    max-width: 850px;
+    padding: 28px;
+    border: 1px solid #e3e8e2;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.admin-welcome-label {
+    margin: 0 0 12px;
+    color: #668273;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+}
+
+.admin-welcome-card h2 {
+    margin: 0 0 14px;
+    color: #26382f;
+    font-size: 23px;
+}
+
+.admin-welcome-card p {
+    color: #68766d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   DAFTAR BUKU ADMIN
+========================================= */
+
+.admin-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.admin-page-heading h2 {
+    margin: 0 0 8px;
+    color: #26382f;
+    font-size: 20px;
+}
+
+.admin-page-heading p {
+    color: #78827c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-book-count {
+    padding: 9px 14px;
+    border-radius: 7px;
+    color: #285744;
+    background: #e8f0eb;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.admin-table-card {
+    overflow: hidden;
+    border: 1px solid #e3e8e2;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.admin-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #e8eae6;
+}
+
+.admin-table-header h3 {
+    color: #26382f;
+    font-size: 15px;
+}
+
+.admin-table-header span {
+    color: #78827c;
+    font-size: 12px;
+}
+
+.admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-table th {
+    padding: 15px 18px;
+    color: #78827c;
+    background: #f8faf8;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.admin-table td {
+    padding: 15px 18px;
+    border-top: 1px solid #edf0ec;
+    color: #526258;
+    font-size: 13px;
+}
+
+.admin-book-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-book-cover,
+.admin-book-cover-placeholder {
+    flex-shrink: 0;
+    width: 42px;
+    height: 55px;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.admin-book-cover-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff;
+    background: #285744;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.admin-book-info div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    white-space: normal;
+}
+
+.admin-book-info strong {
+    max-width: 240px;
+    color: #26382f;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.admin-book-info span {
+    color: #78827c;
+    font-size: 12px;
+}
+
+.admin-category-label {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    color: #285744;
+    background: #e8f0eb;
+    font-size: 11px;
+}
+
+.admin-detail-link {
+    color: #285744;
+    font-weight: bold;
+}
+
+.admin-detail-link:hover {
+    text-decoration: underline;
+}
+
+.admin-empty-state {
+    padding: 35px 15px;
+    text-align: center;
+}
+
+.admin-empty-state strong {
+    color: #26382f;
+}
+
+.admin-empty-state p {
+    margin-top: 8px;
+    color: #78827c;
+}
+
+.admin-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 22px;
+    border-top: 1px solid #e8eae6;
+    color: #78827c;
+    font-size: 12px;
+}
+
+.admin-pagination a,
+.admin-pagination .is-disabled {
+    padding: 8px 12px;
+    border: 1px solid #e3e8e2;
+    border-radius: 6px;
+}
+
+.admin-pagination a {
+    color: #285744;
+}
+
+.admin-pagination a:hover {
+    background: #e8f0eb;
+}
+
+.admin-pagination .is-disabled {
+    color: #a0aaa3;
+    background: #f8faf8;
+}
+
+/* =========================================
+   DETAIL BUKU ADMIN
+========================================= */
+
+.admin-detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.admin-detail-heading h2 {
+    margin-bottom: 8px;
+    color: #26382f;
+    font-size: 20px;
+}
+
+.admin-detail-heading p {
+    color: #78827c;
+    font-size: 13px;
+}
+
+.admin-back-button {
+    padding: 10px 15px;
+    border: 1px solid #dce4dd;
+    border-radius: 7px;
+    color: #285744;
+    background: #ffffff;
+    font-size: 13px;
+}
+
+.admin-back-button:hover {
+    background: #e8f0eb;
+}
+
+.admin-book-detail-card {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 30px;
+    padding: 25px;
+    border: 1px solid #e3e8e2;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.admin-detail-cover {
+    width: 100%;
+    height: 340px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e8eee9;
+}
+
+.admin-detail-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-detail-cover-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    color: #ffffff;
+    background: linear-gradient(145deg, #365d49, #1d4032);
+    text-align: center;
+}
+
+.admin-detail-cover-placeholder span {
+    font-size: 65px;
+    font-weight: bold;
+}
+
+.admin-detail-cover-placeholder p {
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.admin-detail-information h2 {
+    margin-top: 15px;
+    color: #26382f;
+    font-size: 26px;
+    line-height: 1.4;
+}
+
+.admin-detail-author {
+    margin-top: 8px;
+    color: #78827c;
+    font-size: 14px;
+}
+
+.admin-detail-divider {
+    height: 1px;
+    margin: 25px 0;
+    background: #e8eae6;
+}
+
+.admin-detail-information h3,
+.admin-description-card h3 {
+    margin-bottom: 17px;
+    color: #26382f;
+    font-size: 16px;
+}
+
+.admin-detail-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-detail-metadata div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.admin-detail-metadata span {
+    color: #78827c;
+    font-size: 12px;
+}
+
+.admin-detail-metadata strong {
+    color: #26382f;
+    font-size: 14px;
+}
+
+.admin-description-card {
+    margin-top: 22px;
+    padding: 25px;
+    border: 1px solid #e3e8e2;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.admin-description-card p {
+    color: #68766d;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+@media (max-width: 650px) {
+    .admin-book-detail-card {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-detail-cover {
+        max-width: 250px;
+        margin: 0 auto;
+    }
+}

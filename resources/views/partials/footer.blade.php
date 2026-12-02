@@ -22,9 +22,15 @@
     <div class="footer-links">
       <h3>Area Pengelola</h3>
 
-      <a href="{{ route('admin.login') }}">
-        Masuk Admin
-      </a>
+      @auth
+        <a href="{{ route('admin.dashboard') }}">
+          Dashboard Admin
+        </a>
+      @else
+        <a href="{{ route('admin.login') }}">
+          Masuk Admin
+        </a>
+      @endauth
     </div>
 
   </div>
