@@ -15,13 +15,105 @@ class BookController extends Controller
     /**
      * Menampilkan daftar seluruh buku.
      */
-    public function index(): View
+    /**
+     * Menampilkan daftar buku dengan pencarian dan filter kategori.
+     */
+    public function index(Request $request): View
     {
-        $books = Book::with('category')
-            ->orderBy('title')
-            ->paginate(10);
+        // Memvalidasi parameter pencarian dan kategori.
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
 
-        return view('admin.books.index', compact('books'));
+        // Membuat query dasar untuk mengambil data buku.
+        $query = Book::with('category');
+
+        // Pencarian berdasarkan judul atau nama penulis.
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+
+            $query->where(function ($query) use ($search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter berdasarkan kategori.
+        if (!empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
+
+        // Mengurutkan dan membatasi hasil menjadi 10 buku per halaman.
+        $books = $query
+            ->orderBy('title')
+            ->paginate(10)
+            ->withQueryString();
+
+        // Mengambil daftar kategori untuk pilihan filter.
+        $categories = Category::orderBy('name')->get();
+
+        // Menyiapkan nilai pencarian dan kategori yang sedang dipilih.
+        $search = $filters['search'] ?? '';
+        $selectedCategory = $filters['category_id'] ?? '';
+
+        return view('admin.books.index', compact(
+            'books',
+            'categories',
+            'search',
+            'selectedCategory'
+        ));
+    }
+
+    /**
+     * Menampilkan formulir tambah buku.
+     */
+    public function create(): View
+    {
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.books.create', compact('categories'));
+    }
+
+    /**
+     * Menyimpan buku baru.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'author' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'publication_year' => [
+                'nullable',
+                'integer',
+                'min:1000',
+                'max:' . date('Y'),
+            ],
+            'description' => ['required', 'string'],
+            'jumlah_koleksi' => ['required', 'integer', 'min:0'],
+            'cover' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        // Mengunggah sampul jika Admin memilih gambar.
+        if ($request->hasFile('cover')) {
+            $validated['cover'] = $request->file('cover')
+                ->store('books', 'public');
+        } else {
+            $validated['cover'] = null;
+        }
+
+        // Menyimpan data buku baru ke database.
+        $book = Book::create($validated);
+
+        return redirect()
+            ->route('admin.books.show', $book)
+            ->with('success', 'Buku berhasil ditambahkan.');
     }
 
     /**

@@ -6,10 +6,7 @@
 
 @section('content')
 
-  {{-- =========================================
-  HEADER HALAMAN
-  ========================================= --}}
-
+  {{-- HEADER HALAMAN --}}
   <section class="admin-page-heading">
 
     <div>
@@ -21,24 +18,75 @@
       </p>
     </div>
 
-    <span class="admin-book-count">
-      Total {{ $books->total() }} buku
-    </span>
+    <div class="admin-detail-actions">
+
+      <span class="admin-book-count">
+        Total {{ $books->total() }} buku
+      </span>
+
+      <a href="{{ route('admin.books.create') }}" class="admin-edit-button">
+        + Tambah Buku
+      </a>
+
+    </div>
 
   </section>
 
 
-  {{-- =========================================
-  TABEL DATA BUKU
-  ========================================= --}}
+  {{-- PENCARIAN DAN FILTER --}}
+  <form action="{{ route('admin.books.index') }}" method="GET" class="admin-book-filters">
 
+    {{-- Pencarian judul atau penulis --}}
+    <div class="admin-filter-group">
+      <label for="admin-book-search">Cari Buku</label>
+
+      <input type="search" id="admin-book-search" name="search" value="{{ $search }}"
+        placeholder="Masukkan judul atau nama penulis..." maxlength="100">
+    </div>
+
+
+    {{-- Filter kategori --}}
+    <div class="admin-filter-group">
+      <label for="admin-category-filter">Kategori</label>
+
+      <select name="category_id" id="admin-category-filter">
+        <option value="">Semua Kategori</option>
+
+        @foreach ($categories as $category)
+          <option value="{{ $category->id }}" @selected((string) $selectedCategory === (string) $category->id)>
+            {{ $category->name }}
+          </option>
+        @endforeach
+
+      </select>
+    </div>
+
+
+    {{-- Tombol pencarian dan reset --}}
+    <div class="admin-filter-actions">
+
+      <button type="submit" class="admin-submit-button">
+        Cari Buku
+      </button>
+
+      <a href="{{ route('admin.books.index') }}" class="admin-cancel-button">
+        Reset
+      </a>
+
+    </div>
+
+  </form>
+
+
+  {{-- TABEL DATA BUKU --}}
   <section class="admin-table-card">
 
     <div class="admin-table-header">
       <h3>Data Koleksi Buku</h3>
 
       <span>
-        Daftar buku perpustakaan
+        Menampilkan {{ $books->count() }} dari
+        {{ $books->total() }} buku
       </span>
     </div>
 
@@ -65,7 +113,7 @@
 
             <tr>
 
-              {{-- Nomor urut buku --}}
+              {{-- Nomor urut --}}
               <td>
                 {{ $books->firstItem() + $loop->index }}
               </td>
@@ -89,7 +137,6 @@
 
                   @endif
 
-
                   <div>
                     <strong>
                       {{ $book->title }}
@@ -105,7 +152,7 @@
               </td>
 
 
-              {{-- Kategori buku --}}
+              {{-- Kategori --}}
               <td>
                 <span class="admin-category-label">
                   {{ $book->category->name }}
@@ -125,32 +172,45 @@
               </td>
 
 
-              {{-- Detail buku khusus Admin --}}
+              {{-- Detail --}}
               <td>
-
                 <a href="{{ route('admin.books.show', $book) }}" class="admin-detail-link">
                   Lihat Detail
                 </a>
-
               </td>
 
             </tr>
 
           @empty
 
-            {{-- Tampilan jika belum ada buku --}}
+            {{-- Tampilan ketika hasil pencarian kosong --}}
             <tr>
               <td colspan="6">
 
                 <div class="admin-empty-state">
 
-                  <strong>
-                    Belum ada buku
-                  </strong>
+                  @if ($search || $selectedCategory)
 
-                  <p>
-                    Data buku belum tersedia di database.
-                  </p>
+                    <strong>
+                      Buku tidak ditemukan
+                    </strong>
+
+                    <p>
+                      Tidak ada buku yang sesuai
+                      dengan pencarian atau filter kategori.
+                    </p>
+
+                  @else
+
+                    <strong>
+                      Belum ada buku
+                    </strong>
+
+                    <p>
+                      Data buku belum tersedia di database.
+                    </p>
+
+                  @endif
 
                 </div>
 
@@ -166,15 +226,12 @@
     </div>
 
 
-    {{-- =========================================
-    PAGINATION
-    ========================================= --}}
-
+    {{-- PAGINATION --}}
     @if ($books->hasPages())
 
       <div class="admin-pagination">
 
-        {{-- Tombol sebelumnya --}}
+        {{-- Sebelumnya --}}
         @if ($books->onFirstPage())
 
           <span class="is-disabled">
@@ -197,7 +254,7 @@
         </span>
 
 
-        {{-- Tombol berikutnya --}}
+        {{-- Berikutnya --}}
         @if ($books->hasMorePages())
 
           <a href="{{ $books->nextPageUrl() }}">

@@ -64,6 +64,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/books', [BookController::class, 'index'])
         ->name('books.index');
 
+    // Formulir tambah buku.
+    Route::get('/books/create', [BookController::class, 'create'])
+        ->name('books.create');
+
+    // Menyimpan buku baru.
+    Route::post('/books', [BookController::class, 'store'])
+        ->name('books.store');
+
     // Formulir edit buku.
     Route::get('/books/{book}/edit', [BookController::class, 'edit'])
         ->name('books.edit');
