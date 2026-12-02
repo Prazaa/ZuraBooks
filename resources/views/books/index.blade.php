@@ -16,78 +16,175 @@
         di perpustakaan ZuraBooks.
       </p>
 
-      <div class="catalog-total">
-        Terdapat <strong>{{ $books->count() }} buku</strong>
-        dalam katalog kami.
-      </div>
     </div>
 
-    <div class="book-grid">
+    {{-- Pencarian dan filter buku --}}
+    <div class="catalog-tools" id="catalog-tools" data-search-url="{{ route('books.search') }}">
 
-      @forelse ($books as $book)
+      <div class="catalog-control">
+        <label for="book-search">Cari Buku</label>
 
-        <article class="book-card">
+        <input type="search" id="book-search" placeholder="Cari judul atau nama penulis..." autocomplete="off">
+      </div>
 
-          {{-- Sampul buku --}}
-          <a href="{{ route('books.show', $book) }}" class="book-cover">
+      <div class="catalog-control">
+        <label for="category-filter">Kategori Buku</label>
 
-            @if ($book->cover)
-              <img src="{{ asset('storage/' . $book->cover) }}" alt="Sampul {{ $book->title }}">
-            @else
-              <div class="book-cover-placeholder">
-                <span class="cover-icon">Z</span>
-                <span>{{ $book->title }}</span>
-              </div>
-            @endif
+        <select id="category-filter">
+          <option value="">Semua Kategori</option>
 
-          </a>
+          @foreach ($categories as $category)
+            <option value="{{ $category->id }}">
+              {{ $category->name }}
+            </option>
+          @endforeach
 
-          {{-- Informasi buku --}}
-          <div class="book-information">
+        </select>
+      </div>
 
-            <span class="book-category">
-              {{ $book->category->name }}
-            </span>
+    </div>
 
-            <h2>
-              <a href="{{ route('books.show', $book) }}">
-                {{ $book->title }}
-              </a>
-            </h2>
+    {{-- Informasi jumlah hasil --}}
+    <div class="catalog-total" aria-live="polite">
+      Menampilkan <strong id="book-total">{{ $books->count() }}</strong>
+      buku.
+      <span id="catalog-status"></span>
+    </div>
 
-            <p class="book-author">
-              {{ $book->author }}
-            </p>
+    {{-- Daftar buku --}}
+    <div class="book-grid" id="book-results">
 
-            <div class="book-card-bottom">
-              <span class="book-stock">
-                {{ $book->jumlah_koleksi }} Buku
-              </span>
-
-              <a href="{{ route('books.show', $book) }}" class="detail-link">
-                Detail Buku →
-              </a>
-            </div>
-
-          </div>
-
-        </article>
-
-      @empty
-
-        <div class="empty-catalog">
-          <h2>Belum Ada Koleksi Buku</h2>
-
-          <p>
-            Saat ini belum ada buku yang tercatat
-            dalam katalog ZuraBooks.
-          </p>
-        </div>
-
-      @endforelse
+      @include('books.partials.list', ['books' => $books])
 
     </div>
 
   </section>
 
 @endsection
+
+@push('scripts')
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // Mengambil elemen HTML yang diperlukan.
+      const catalogTools = document.getElementById('catalog-tools');
+      const searchInput = document.getElementById('book-search');
+      const categoryFilter = document.getElementById('category-filter');
+      const bookResults = document.getElementById('book-results');
+      const bookTotal = document.getElementById('book-total');
+      const catalogStatus = document.getElementById('catalog-status');
+
+      // Mengambil alamat route pencarian dari Laravel.
+      const searchUrl = catalogTools.dataset.searchUrl;
+
+      // Menyimpan timer pencarian dan request yang sedang berjalan.
+      let searchTimer = null;
+      let activeRequest = null;
+
+      /**
+       * Mengambil hasil pencarian buku dari Laravel.
+       */
+      async function loadBooks() {
+
+        // Membatalkan request sebelumnya jika masih berjalan.
+        if (activeRequest) {
+          activeRequest.abort();
+        }
+
+        activeRequest = new AbortController();
+
+        const controller = activeRequest;
+
+        // Menyiapkan parameter pencarian.
+        const params = new URLSearchParams();
+
+        const search = searchInput.value.trim();
+        const categoryId = categoryFilter.value;
+
+        if (search !== '') {
+          params.append('search', search);
+        }
+
+        if (categoryId !== '') {
+          params.append('category_id', categoryId);
+        }
+
+        const queryString = params.toString();
+
+        const url = queryString
+          ? `${searchUrl}?${queryString}`
+          : searchUrl;
+
+        try {
+
+          catalogStatus.textContent = 'Memuat buku...';
+
+          bookResults.setAttribute('aria-busy', 'true');
+
+          // Mengirim request AJAX menggunakan Fetch API.
+          const response = await fetch(url, {
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error('Gagal mengambil data buku.');
+          }
+
+          // Mengubah response JSON menjadi objek JavaScript.
+          const data = await response.json();
+
+          // Mengganti daftar buku tanpa memuat ulang halaman.
+          bookResults.innerHTML = data.html;
+
+          // Memperbarui jumlah buku yang ditemukan.
+          bookTotal.textContent = data.total;
+
+          catalogStatus.textContent =
+            `${data.total} buku ditemukan.`;
+
+        } catch (error) {
+
+          // Request yang dibatalkan tidak perlu dianggap error.
+          if (error.name !== 'AbortError') {
+            console.error(error);
+
+            catalogStatus.textContent =
+              'Terjadi kesalahan saat mengambil data buku.';
+          }
+
+        } finally {
+
+          // Hanya request terbaru yang mengubah status tampilan.
+          if (!controller.signal.aborted) {
+            bookResults.removeAttribute('aria-busy');
+            activeRequest = null;
+          }
+
+        }
+      }
+
+      // Pencarian dilakukan setelah pengguna berhenti mengetik.
+      searchInput.addEventListener('input', function () {
+
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function () {
+          loadBooks();
+        }, 350);
+
+      });
+
+      // Filter langsung dijalankan ketika kategori berubah.
+      categoryFilter.addEventListener('change', function () {
+
+        loadBooks();
+
+      });
+
+    });
+  </script>
+@endpush

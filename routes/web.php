@@ -9,12 +9,19 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Katalog dan detail buku.
+// Katalog dan pencarian buku.
 Route::get('/books', [BookCatalogController::class, 'index'])
     ->name('books.index');
 
+// Route pencarian AJAX.
+// Harus diletakkan sebelum route /books/{book}.
+Route::get('/books/search', [BookCatalogController::class, 'search'])
+    ->name('books.search');
+
+// Detail buku.
 Route::get('/books/{book}', [BookCatalogController::class, 'show'])
     ->name('books.show');
+
 
 // Route untuk pengunjung yang belum login.
 Route::middleware('guest')->group(function () {
