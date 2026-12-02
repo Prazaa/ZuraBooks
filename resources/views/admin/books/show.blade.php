@@ -7,14 +7,24 @@
 @section('content')
 
   <div class="admin-detail-heading">
+
     <div>
       <h2>Informasi Buku</h2>
       <p>Detail koleksi buku yang tersimpan di ZuraBooks.</p>
     </div>
 
-    <a href="{{ route('admin.books.index') }}" class="admin-back-button">
-      Kembali ke Daftar
-    </a>
+    <div class="admin-detail-actions">
+
+      <a href="{{ route('admin.books.edit', $book) }}" class="admin-edit-button">
+        Edit Buku
+      </a>
+
+      <a href="{{ route('admin.books.index') }}" class="admin-back-button">
+        Kembali ke Daftar
+      </a>
+
+    </div>
+
   </div>
 
   <section class="admin-book-detail-card">

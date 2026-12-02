@@ -5,12 +5,14 @@ namespace Database\Seeders;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class BookSeeder extends Seeder
 {
     /**
-     * Menambahkan data buku contoh.
+     * Menambahkan data buku contoh beserta sampulnya.
      */
     public function run(): void
     {
@@ -22,6 +24,7 @@ class BookSeeder extends Seeder
                 'description' => 'Kisah perjuangan sekelompok anak dalam memperoleh pendidikan dan mengejar impian di tengah keterbatasan.',
                 'publication_year' => 2005,
                 'jumlah_koleksi' => 3,
+                'cover_file' => 'Laskar Pelangi.webp',
             ],
             [
                 'title' => 'Atomic Habits',
@@ -30,6 +33,7 @@ class BookSeeder extends Seeder
                 'description' => 'Buku yang membahas bagaimana perubahan kecil dan kebiasaan sederhana dapat memberikan dampak besar dalam kehidupan.',
                 'publication_year' => 2018,
                 'jumlah_koleksi' => 2,
+                'cover_file' => 'Atomic Habits.jpg',
             ],
             [
                 'title' => 'The Hobbit',
@@ -38,6 +42,7 @@ class BookSeeder extends Seeder
                 'description' => 'Petualangan Bilbo Baggins dalam perjalanan bersama para kurcaci untuk mendapatkan kembali harta mereka.',
                 'publication_year' => 1937,
                 'jumlah_koleksi' => 2,
+                'cover_file' => 'The Hobbit.jpg',
             ],
             [
                 'title' => 'The Martian',
@@ -46,6 +51,7 @@ class BookSeeder extends Seeder
                 'description' => 'Kisah seorang astronaut yang berusaha bertahan hidup seorang diri di planet Mars.',
                 'publication_year' => 2011,
                 'jumlah_koleksi' => 1,
+                'cover_file' => 'The Martian.jpg',
             ],
             [
                 'title' => 'The Shining',
@@ -54,6 +60,7 @@ class BookSeeder extends Seeder
                 'description' => 'Cerita tentang sebuah keluarga yang tinggal di hotel terpencil dan mengalami berbagai kejadian misterius.',
                 'publication_year' => 1977,
                 'jumlah_koleksi' => 2,
+                'cover_file' => 'The Shining.jpg',
             ],
         ];
 
@@ -73,7 +80,7 @@ class BookSeeder extends Seeder
             }
 
             // Membuat buku jika belum tersedia.
-            Book::firstOrCreate(
+            $book = Book::firstOrCreate(
                 [
                     'title' => $bookData['title'],
                     'author' => $bookData['author'],
@@ -86,6 +93,60 @@ class BookSeeder extends Seeder
                     'cover' => null,
                 ]
             );
+
+            // Mengisi sampul hanya jika buku belum memiliki sampul.
+            if (!$book->cover) {
+
+                // Lokasi gambar bawaan di dalam repository.
+                $sourcePath = database_path(
+                    'seeders/assets/books/' . $bookData['cover_file']
+                );
+
+                // Memastikan file gambar tersedia.
+                if (!is_file($sourcePath)) {
+                    throw new RuntimeException(
+                        "File sampul {$bookData['cover_file']} tidak ditemukan."
+                    );
+                }
+
+                // Membuat nama file penyimpanan yang lebih rapi.
+                $extension = strtolower(
+                    pathinfo($bookData['cover_file'], PATHINFO_EXTENSION)
+                );
+
+                $coverPath = 'books/'
+                    . Str::slug($bookData['title'])
+                    . '.'
+                    . $extension;
+
+                // Menyalin gambar ke Laravel Storage jika belum tersedia.
+                if (!Storage::disk('public')->exists($coverPath)) {
+
+                    $contents = file_get_contents($sourcePath);
+
+                    if ($contents === false) {
+                        throw new RuntimeException(
+                            "Gagal membaca file sampul {$bookData['cover_file']}."
+                        );
+                    }
+
+                    $stored = Storage::disk('public')->put(
+                        $coverPath,
+                        $contents
+                    );
+
+                    if (!$stored) {
+                        throw new RuntimeException(
+                            "Gagal menyimpan sampul {$bookData['title']}."
+                        );
+                    }
+                }
+
+                // Menyimpan lokasi sampul ke database.
+                $book->update([
+                    'cover' => $coverPath,
+                ]);
+            }
         }
     }
 }

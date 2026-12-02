@@ -64,10 +64,17 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/books', [BookController::class, 'index'])
         ->name('books.index');
 
+    // Formulir edit buku.
+    Route::get('/books/{book}/edit', [BookController::class, 'edit'])
+        ->name('books.edit');
+
+    // Menyimpan perubahan data buku.
+    Route::put('/books/{book}', [BookController::class, 'update'])
+        ->name('books.update');
+
     // Detail buku khusus Admin.
     Route::get('/books/{book}', [BookController::class, 'show'])
         ->name('books.show');
-
 
     // -------------------------------------
     // LOGOUT
