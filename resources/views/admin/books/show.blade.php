@@ -15,10 +15,23 @@
 
     <div class="admin-detail-actions">
 
+      {{-- Tombol Edit --}}
       <a href="{{ route('admin.books.edit', $book) }}" class="admin-edit-button">
         Edit Buku
       </a>
 
+      {{-- Formulir Hapus --}}
+      <form action="{{ route('admin.books.destroy', $book) }}" method="POST" class="admin-delete-form"
+        onsubmit="return confirm('Apakah kamu yakin ingin menghapus buku ini? Data buku dan sampulnya akan dihapus secara permanen.')">
+        @csrf
+        @method('DELETE')
+
+        <button type="submit" class="admin-delete-button">
+          Hapus Buku
+        </button>
+      </form>
+
+      {{-- Kembali ke daftar --}}
       <a href="{{ route('admin.books.index') }}" class="admin-back-button">
         Kembali ke Daftar
       </a>

@@ -80,6 +80,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::put('/books/{book}', [BookController::class, 'update'])
         ->name('books.update');
 
+    // Menghapus buku.
+    Route::delete('/books/{book}', [BookController::class, 'destroy'])
+        ->name('books.destroy');
+
     // Detail buku khusus Admin.
     Route::get('/books/{book}', [BookController::class, 'show'])
         ->name('books.show');

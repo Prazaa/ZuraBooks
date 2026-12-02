@@ -13,9 +13,6 @@ use Illuminate\View\View;
 class BookController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh buku.
-     */
-    /**
      * Menampilkan daftar buku dengan pencarian dan filter kategori.
      */
     public function index(Request $request): View
@@ -161,7 +158,7 @@ class BookController extends Controller
             ],
         ]);
 
-        // Simpan lokasi sampul lama.
+        // Menyimpan lokasi sampul lama.
         $oldCover = $book->cover;
 
         // Jika Admin mengunggah sampul baru.
@@ -170,10 +167,10 @@ class BookController extends Controller
                 ->store('books', 'public');
         }
 
-        // Perbarui data buku di database.
+        // Memperbarui data buku di database.
         $book->update($validated);
 
-        // Hapus sampul lama setelah data berhasil diperbarui.
+        // Menghapus sampul lama setelah data berhasil diperbarui.
         if ($request->hasFile('cover') && $oldCover) {
             Storage::disk('public')->delete($oldCover);
         }
@@ -181,5 +178,26 @@ class BookController extends Controller
         return redirect()
             ->route('admin.books.show', $book)
             ->with('success', 'Data buku berhasil diperbarui.');
+    }
+
+    /**
+     * Menghapus buku dan file sampulnya.
+     */
+    public function destroy(Book $book): RedirectResponse
+    {
+        // Menyimpan lokasi sampul sebelum data buku dihapus.
+        $coverPath = $book->cover;
+
+        // Menghapus data buku dari database.
+        $book->delete();
+
+        // Menghapus salinan sampul dari Laravel Storage.
+        if ($coverPath) {
+            Storage::disk('public')->delete($coverPath);
+        }
+
+        return redirect()
+            ->route('admin.books.index')
+            ->with('success', 'Buku berhasil dihapus.');
     }
 }

@@ -924,3 +924,34 @@ a {
         grid-column: auto;
     }
 }
+
+/* =========================================
+   TOMBOL HAPUS BUKU
+========================================= */
+
+.admin-delete-form {
+    margin: 0;
+}
+
+.admin-delete-button {
+    display: inline-block;
+    padding: 10px 15px;
+    border: 1px solid #dc2626;
+    border-radius: 7px;
+    color: #ffffff;
+    background: #dc2626;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-delete-button:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.admin-delete-button:focus-visible {
+    outline: 3px solid rgba(220, 38, 38, 0.2);
+    outline-offset: 2px;
+}
