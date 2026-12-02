@@ -1,58 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ZuraBooks — Sistem Informasi Katalog dan Pengelolaan Koleksi Buku
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ZuraBooks adalah aplikasi web katalog dan pengelolaan koleksi buku perpustakaan yang dibangun menggunakan **Laravel 13**. Aplikasi ini memungkinkan pengunjung melihat dan mencari informasi koleksi buku, sementara Admin dapat mengelola data buku dan kategori melalui halaman administrasi.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Pengunjung** — melihat katalog buku, mencari buku berdasarkan judul atau nama penulis, dan melihat detail informasi buku.
+- **Admin** — mengelola data buku dan kategori, termasuk menambahkan, mengubah, dan menghapus data.
+- **Manajemen Sampul** — mengunggah dan menyimpan gambar sampul buku.
+- **RESTful API** — menyediakan akses data buku dalam format JSON, dilengkapi pencarian, filter kategori, dan pagination.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 13 · PHP 8.3+ · MySQL 8 · Blade · JavaScript · Vite · Eloquent ORM · Laravel Sanctum (persiapan autentikasi API).
 
-## Learning Laravel
+## Persyaratan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3+ dengan ekstensi `bcmath`, `ctype`, `fileinfo`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, dan `xml`.
+- Composer 2.
+- Node.js dan npm.
+- MySQL 8.
+- Git.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Instalasi
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone repositori
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Prazaa/ZuraBooks.git
+cd ZuraBooks
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Pasang dependensi PHP
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Siapkan environment
 
-## Code of Conduct
+Pada Windows PowerShell:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+### 4. Siapkan database
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**MySQL lokal**
 
-## License
+Buat database dan akun MySQL khusus untuk ZuraBooks:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sql
+CREATE DATABASE zurabooks CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'zurabooks'@'127.0.0.1' IDENTIFIED BY 'zurabooks123';
+
+GRANT ALL PRIVILEGES ON zurabooks.* TO 'zurabooks'@'127.0.0.1';
+
+FLUSH PRIVILEGES;
+```
+
+> Kredensial di atas hanya contoh untuk pengembangan lokal. Ganti kata sandi sesuai kebutuhan dan jangan gunakan kredensial contoh untuk server produksi.
+
+### 5. Sesuaikan `.env`
+
+Sesuaikan konfigurasi database pada file `.env`:
+
+```dotenv
+APP_NAME=ZuraBooks
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=zurabooks
+DB_USERNAME=zurabooks
+DB_PASSWORD=zurabooks123
+
+ADMIN_EMAIL=admin@gmail.com
+ADMIN_PASSWORD=admin123
+```
+
+Jika menggunakan akun MySQL atau password yang berbeda, sesuaikan nilainya dengan konfigurasi yang dibuat pada langkah sebelumnya.
+
+### 6. Migrasi database
+
+Jalankan migrasi untuk membuat tabel-tabel yang dibutuhkan aplikasi:
+
+```bash
+php artisan migrate --seed
+```
+
+Untuk mereset seluruh data (menghapus semua tabel lalu membuat ulang):
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+### 7. Siapkan penyimpanan file publik
+
+Buat symbolic link agar gambar sampul buku yang tersimpan pada storage dapat diakses melalui aplikasi:
+
+```bash
+php artisan storage:link
+```
+
+### 8. Pasang dependensi frontend dan build aset
+
+```bash
+npm install
+npm run build
+```
+
+### 9. Jalankan aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka **http://127.0.0.1:8000** di peramban.
+
+Untuk mode pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah.
+
+### Masalah umum
+
+| Gejala | Solusi |
+|---|---|
+| `could not find driver` | Aktifkan ekstensi `pdo_mysql` pada konfigurasi PHP. |
+| `Connection refused` | Pastikan MySQL sudah berjalan dan konfigurasi database pada `.env` sudah benar. |
+| `Access denied for user` | Periksa username, password, dan hak akses akun MySQL. |
+| `Vite manifest not found` | Jalankan `npm install` dan `npm run build`. |
+| Gambar sampul tidak tampil | Jalankan `php artisan storage:link`. |
+| `419 Page Expired` | Pastikan `APP_KEY` sudah terisi, kemudian muat ulang halaman. |
+| Database tidak ditemukan | Pastikan database `zurabooks` sudah dibuat sebelum menjalankan migrasi. |
+
+---
+
+## Akun Demo
+
+Dibuat otomatis oleh `PenggunaSeeder`:
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@gmail.com` | `admin123` |
+
+
+## Pengujian
+
+Menjalankan pengujian aplikasi menggunakan PHPUnit melalui perintah:
+
+```bash
+php artisan test
+```
+
+
+
+## Keamanan
+
+- Halaman administrasi dilindungi menggunakan autentikasi.
+- Password pengguna disimpan menggunakan mekanisme hashing Laravel.
+- Konfigurasi aplikasi dan kredensial database disimpan dalam file `.env`.
+- File `.env` tidak boleh diunggah ke repositori publik.
+- API daftar dan detail buku saat ini dapat diakses secara publik tanpa token autentikasi.
+- Laravel Sanctum telah dipasang sebagai persiapan pengembangan autentikasi berbasis token untuk API.
+
+## Pengembang
+
+**Maulana Praza Karyuda**
+
+GitHub: [@Prazaa](https://github.com/Prazaa)
+
+Repository: [Prazaa/ZuraBooks](https://github.com/Prazaa/ZuraBooks)
